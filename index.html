@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Workforce AI Security demo - inspect prompts before they reach GenAI." />
+  <title>Workforce AI Security Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <div class="brand-title">Workforce AI Security</div>
+        <div class="brand-subtitle">Interactive Security Demo</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status-dot"></span>
+      <span>Security Engine Online</span>
+      <button id="resetBtn" class="btn btn-ghost">Reset Demo</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">SECURE GENERATIVE AI USAGE</span>
+        <h1>Stop sensitive prompts before they reach GenAI.</h1>
+        <p>
+          Simulate real-time inspection of employee prompts for confidential data,
+          secrets, source code, personal data, and prompt attacks.
+        </p>
+      </div>
+      <div class="hero-card">
+        <div class="metric">
+          <span class="metric-label">Prompts Inspected</span>
+          <strong id="metricInspected">1,247</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Allowed</span>
+          <strong id="metricAllowed">1,103</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Warned</span>
+          <strong id="metricWarned">57</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Blocked</span>
+          <strong id="metricBlocked">87</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="scenario-strip">
+      <div class="scenario-label">Demo Scenarios</div>
+      <div class="scenario-buttons">
+        <button class="scenario-btn safe" data-example="normal">✓ Safe Prompt</button>
+        <button class="scenario-btn" data-example="pii">Customer PII</button>
+        <button class="scenario-btn" data-example="secret">API Secret</button>
+        <button class="scenario-btn" data-example="code">Source Code</button>
+        <button class="scenario-btn" data-example="injection">Prompt Injection</button>
+        <button class="scenario-btn" data-example="mixed">Critical Mixed Risk</button>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+
+      <article class="panel prompt-panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">EMPLOYEE EXPERIENCE</span>
+            <h2>AI Assistant</h2>
+          </div>
+          <span class="pill">ChatGPT</span>
+        </div>
+
+        <div class="chat-window" id="chatWindow">
+          <div class="chat-message assistant">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+              Hello. Enter a prompt below. Security inspection happens before
+              anything is sent to the AI service.
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea
+            id="promptInput"
+            rows="7"
+            placeholder="Example: Analyze this customer database and summarize employee salaries..."
+          ></textarea>
+          <div class="composer-footer">
+            <div class="helper">Ctrl/Cmd + Enter to send</div>
+            <button id="sendBtn" class="btn btn-primary">Inspect &amp; Send</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel inspection-panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">REAL-TIME CONTROLS</span>
+            <h2>Security Inspection</h2>
+          </div>
+          <span class="pill secondary">Policy Engine</span>
+        </div>
+
+        <div id="decisionBanner" class="decision neutral">
+          <span class="decision-icon">●</span>
+          <div>
+            <strong id="decisionTitle">Waiting for prompt</strong>
+            <span id="decisionSubtitle">No inspection has been performed yet.</span>
+          </div>
+        </div>
+
+        <div class="risk-wrap">
+          <div class="risk-top">
+            <span>Risk Score</span>
+            <strong id="riskScore">0 / 100</strong>
+          </div>
+          <div class="risk-track">
+            <div id="riskBar" class="risk-bar" style="width:0%"></div>
+          </div>
+          <div class="risk-scale">
+            <span>Low</span><span>Medium</span><span>High</span><span>Critical</span>
+          </div>
+        </div>
+
+        <div class="inspection-list">
+          <div class="inspection-row">
+            <span class="row-label">Application</span>
+            <strong>ChatGPT</strong>
+          </div>
+          <div class="inspection-row">
+            <span class="row-label">Action</span>
+            <strong id="actionValue">—</strong>
+          </div>
+          <div class="inspection-row">
+            <span class="row-label">Policy</span>
+            <strong id="policyValue">—</strong>
+          </div>
+          <div class="inspection-row">
+            <span class="row-label">Detection</span>
+            <strong id="detectionValue">—</strong>
+          </div>
+          <div class="inspection-row">
+            <span class="row-label">Data Handling</span>
+            <strong id="dataHandlingValue">Not evaluated</strong>
+          </div>
+        </div>
+
+        <div class="detector-grid">
+          <div class="detector" data-detector="pii">
+            <span>PII / Sensitive Data</span><strong>Idle</strong>
+          </div>
+          <div class="detector" data-detector="secret">
+            <span>Secrets / Credentials</span><strong>Idle</strong>
+          </div>
+          <div class="detector" data-detector="code">
+            <span>Source Code / IP</span><strong>Idle</strong>
+          </div>
+          <div class="detector" data-detector="injection">
+            <span>Prompt Attack</span><strong>Idle</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel event-panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">SECURITY OPERATIONS</span>
+            <h2>Security Event</h2>
+          </div>
+          <span id="eventSeverity" class="severity neutral">NONE</span>
+        </div>
+
+        <div class="event-meta">
+          <div><span>User</span><strong>employee@company.com</strong></div>
+          <div><span>AI App</span><strong>ChatGPT</strong></div>
+          <div><span>Session</span><strong id="sessionId">WAI-00001</strong></div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-item active">
+            <div class="timeline-dot"></div>
+            <div>
+              <strong>Ready</strong>
+              <span>Waiting for employee prompt</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="eventCallout" class="event-callout">
+          No security event yet.
+        </div>
+      </article>
+    </section>
+
+    <section class="panel dashboard-panel">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker">VISIBILITY &amp; GOVERNANCE</span>
+          <h2>AI Security Overview</h2>
+        </div>
+        <span class="pill secondary">Live Demo Metrics</span>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="summary-card">
+          <span>Protected Users</span>
+          <strong>156</strong>
+          <small>Across approved GenAI services</small>
+        </div>
+        <div class="summary-card">
+          <span>Risky Prompts Today</span>
+          <strong id="riskyToday">144</strong>
+          <small>Warned + blocked requests</small>
+        </div>
+        <div class="summary-card">
+          <span>Top Policy</span>
+          <strong>Data Protection</strong>
+          <small>Most triggered control</small>
+        </div>
+        <div class="summary-card">
+          <span>Enforcement</span>
+          <strong>Inline</strong>
+          <small>Before prompt reaches AI</small>
+        </div>
+      </div>
+
+      <div class="risk-table">
+        <div class="risk-table-row header">
+          <span>Risk Category</span>
+          <span>Events</span>
+          <span>Default Action</span>
+        </div>
+        <div class="risk-table-row">
+          <span>Confidential / Personal Data</span><strong>37</strong><span class="tag block">BLOCK</span>
+        </div>
+        <div class="risk-table-row">
+          <span>Credentials / Secrets</span><strong>21</strong><span class="tag block">BLOCK</span>
+        </div>
+        <div class="risk-table-row">
+          <span>Source Code / Intellectual Property</span><strong>14</strong><span class="tag warn">WARN</span>
+        </div>
+        <div class="risk-table-row">
+          <span>Prompt Injection / Bypass Attempt</span><strong>9</strong><span class="tag block">BLOCK</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Demo simulator only. No prompt is sent to a real AI service.
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
